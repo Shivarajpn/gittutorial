@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { File } from 'expo-file-system';
 
 import { type PendingRecording, saveTokens } from '@/services/storage';
-import type { Attempt, Prompt, Tokens, User } from '@/types/api';
+import type { Attempt, DeletionProof, GoogleLogin, Prompt, Tokens, User } from '@/types/api';
 
 const TIMEOUT_MS = 20_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
@@ -122,12 +122,13 @@ export const api = {
   login: (email: string, password: string) =>
     post<Tokens>('/auth/login', { email, password }, false),
   register: (details: object) => post<Tokens>('/auth/register', details, false),
+  google: (details: GoogleLogin) => post<Tokens>('/auth/google', details, false),
   logout: async () => {
     if (tokens) await post<void>('/auth/logout', { refresh_token: tokens.refresh_token }, false);
   },
   me: () => request<User>('/auth/me'),
   updateMe: (json: object) => request<User>('/auth/me', { method: 'PUT', json }),
-  deleteAccount: (password: string) => post<void>('/auth/me/delete', { password }),
+  deleteAccount: (proof: DeletionProof) => post<void>('/auth/me/delete', proof),
   prompts: () => request<Prompt[]>('/prompts'),
   attempt: (id: number) => request<Attempt>(`/attempts/${id}`),
   attempts: (limit: number, offset: number) =>

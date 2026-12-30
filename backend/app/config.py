@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    GOOGLE_CLIENT_ID: str = ""
+
     AZURE_SPEECH_KEY: str = ""
     AZURE_SPEECH_REGION: str = ""
     ANTHROPIC_API_KEY: str = ""

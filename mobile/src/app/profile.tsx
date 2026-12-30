@@ -5,6 +5,7 @@ import { Button, Card, Field, Label, Message, Screen } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { errorText, strings } from '@/i18n';
 import { errorCode } from '@/services/api';
+import { getGoogleIdToken } from '@/services/google';
 
 export default function Profile() {
   const { user, updateUser, logout, deleteAccount } = useAuth();
@@ -29,6 +30,12 @@ export default function Profile() {
     setBusy(false);
   };
 
+  const confirmDelete = async () => {
+    if (user?.has_password) return deleteAccount({ password });
+    const token = await getGoogleIdToken();
+    if (token) await deleteAccount({ id_token: token });
+  };
+
   return (
     <Screen>
       <Label tone="muted">{user?.email}</Label>
@@ -42,9 +49,12 @@ export default function Profile() {
       {deleting ? (
         <Card>
           <Label>{strings.deleteWarning}</Label>
-          <Field label={strings.password} value={password} onChangeText={setPassword} secureTextEntry />
-          <Button kind="danger" title={strings.deleteAccount} busy={busy} disabled={!password}
-            onPress={() => run(() => deleteAccount(password))} />
+          <Label>{user?.has_password ? strings.deleteWithPassword : strings.deleteWithGoogle}</Label>
+          {user?.has_password ? (
+            <Field label={strings.password} value={password} onChangeText={setPassword} secureTextEntry />
+          ) : null}
+          <Button kind="danger" title={strings.deleteAccount} busy={busy}
+            disabled={user?.has_password && !password} onPress={() => run(confirmDelete)} />
           <Button kind="secondary" title={strings.cancel} onPress={() => setDeleting(false)} />
         </Card>
       ) : (

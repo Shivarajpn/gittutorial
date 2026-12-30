@@ -7,7 +7,7 @@ psycopg[binary]
 pydantic-settings
 email-validator
 bcrypt
-pyjwt
+pyjwt[crypto]
 python-multipart
 anthropic
 azure-cognitiveservices-speech

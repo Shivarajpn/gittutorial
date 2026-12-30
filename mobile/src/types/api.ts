@@ -12,12 +12,22 @@ export interface User {
   email: string;
   name: string;
   native_language: string;
+  has_password: boolean;
 }
 
 export interface Tokens {
   access_token: string;
   refresh_token: string;
 }
+
+export interface GoogleLogin {
+  id_token: string;
+  native_language?: string;
+  is_adult?: boolean;
+}
+
+/** Password accounts confirm with the password, Google accounts with a new ID token. */
+export type DeletionProof = { password: string } | { id_token: string };
 
 export interface WordScore {
   word: string;

@@ -8,9 +8,11 @@ import pytest
 
 from app.config import settings
 
-TEST_DB = "talkmint_test"
+# Set TEST_DB to run test files at the same time, each on its own database.
+TEST_DB = os.environ.get("TEST_DB", "talkmint_test")
 _admin_url = settings.DATABASE_URL
 settings.DATABASE_URL = _admin_url.rsplit("/", 1)[0] + f"/{TEST_DB}"
+settings.GOOGLE_CLIENT_ID = ""
 settings.AZURE_SPEECH_KEY = ""
 settings.ANTHROPIC_API_KEY = ""
 os.environ["PYTHONUTF8"] = "1"
@@ -36,6 +38,8 @@ def migrated_database():
         connection.execute(f"CREATE DATABASE {TEST_DB}")
     command.upgrade(Config(Path(__file__).parents[1] / "alembic.ini"), "head")
     yield
+    with psycopg.connect(_admin_url, autocommit=True) as connection:
+        connection.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
 
 
 @pytest.fixture

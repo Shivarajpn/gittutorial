@@ -44,12 +44,21 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class GoogleLoginRequest(BaseModel):
+    id_token: str = Field(max_length=8192)
+    native_language: Language = "en"
+    is_adult: bool = False
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str
 
 
 class DeleteAccountRequest(BaseModel):
-    password: str
+    """Password accounts send the password. Google accounts send a new ID token."""
+
+    password: str = ""
+    id_token: str = Field(default="", max_length=8192)
 
 
 class TokenResponse(BaseModel):
@@ -70,3 +79,4 @@ class UserResponse(BaseModel):
     email: str
     name: str
     native_language: str
+    has_password: bool

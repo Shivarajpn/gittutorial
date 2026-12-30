@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.google import verify_google_token
 from app.auth.rate_limit import limit_auth
 from app.auth.security import (
     create_access_token,
@@ -19,6 +20,7 @@ from app.database import get_db
 from app.models import RefreshToken, User
 from app.schemas.user import (
     DeleteAccountRequest,
+    GoogleLoginRequest,
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
@@ -60,6 +62,34 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> Token
     user = await db.scalar(select(User).where(User.email == body.email))
     if not await verify_password(body.password, user.password_hash if user else None):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_credentials")
+    return await _issue_tokens(db, user.id)
+
+
+@router.post("/google", dependencies=[Depends(limit_auth)])
+async def google_login(
+    body: GoogleLoginRequest, db: AsyncSession = Depends(get_db)
+) -> TokenResponse:
+    identity = await verify_google_token(body.id_token)
+    user = await db.scalar(select(User).where(User.google_sub == identity.sub))
+    if user is None:
+        # Emails are not verified at registration, so linking by email could give
+        # whoever registered the address first access to the Google user's account.
+        if await db.scalar(select(User.id).where(User.email == identity.email)):
+            raise HTTPException(status.HTTP_409_CONFLICT, "use_password")
+        if not body.is_adult:
+            raise HTTPException(status.HTTP_409_CONFLICT, "signup_required")
+        user = User(
+            email=identity.email,
+            google_sub=identity.sub,
+            name=identity.name,
+            native_language=body.native_language,
+            adult_confirmed_at=datetime.now(UTC),
+        )
+        db.add(user)
+        try:
+            await db.flush()
+        except IntegrityError as exc:
+            raise HTTPException(status.HTTP_409_CONFLICT, "email_taken") from exc
     return await _issue_tokens(db, user.id)
 
 
@@ -110,7 +140,10 @@ async def delete_me(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    if not await verify_password(body.password, user.password_hash):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "invalid_credentials")
+    if user.has_password:
+        if not await verify_password(body.password, user.password_hash):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "invalid_credentials")
+    elif (await verify_google_token(body.id_token)).sub != user.google_sub:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "wrong_google_account")
     await db.execute(delete(User).where(User.id == user.id))
     await db.commit()

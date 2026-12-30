@@ -37,6 +37,19 @@ You need Docker Desktop, Python 3.12 and Node.js.
 
 Without Azure and Anthropic keys, the app shows clearly marked sample feedback.
 
+## Google login
+
+The Google button is hidden until this is set up. It never appears in Expo Go, because
+Expo Go does not contain Google's native code. It needs an installed build of the app.
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and set up
+   the OAuth consent screen (Google Auth Platform) for external users.
+2. Create an OAuth client of type **Web application**. Put its client ID in `.env` as
+   `GOOGLE_CLIENT_ID` and in `mobile/.env` as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+3. Create an OAuth client of type **Android** with package name `com.talkmint.app` and the
+   SHA-1 of the key that signs the build. Add another one for each signing key, including
+   the Google Play app signing key.
+
 ## Check the code
 
 ```powershell

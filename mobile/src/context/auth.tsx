@@ -2,7 +2,7 @@ import { createContext, type ReactNode, use, useEffect, useState } from 'react';
 
 import { api, ApiError, onSignedOut, setTokens } from '@/services/api';
 import { clearPending, loadTokens } from '@/services/storage';
-import type { User } from '@/types/api';
+import type { DeletionProof, GoogleLogin, User } from '@/types/api';
 
 interface Registration {
   email: string;
@@ -17,9 +17,10 @@ interface AuthValue {
   status: 'loading' | 'offline' | 'ready';
   retry: () => void;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (details: GoogleLogin) => Promise<void>;
   register: (details: Registration) => Promise<void>;
   logout: () => Promise<void>;
-  deleteAccount: (password: string) => Promise<void>;
+  deleteAccount: (proof: DeletionProof) => Promise<void>;
   updateUser: (changes: Partial<Pick<User, 'name' | 'native_language'>>) => Promise<void>;
 }
 
@@ -71,6 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await setTokens(await api.login(email, password));
       setUser(await api.me());
     },
+    loginWithGoogle: async (details) => {
+      await setTokens(await api.google(details));
+      setUser(await api.me());
+    },
     register: async (details) => {
       await setTokens(await api.register(details));
       setUser(await api.me());
@@ -79,8 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.logout().catch(() => undefined);
       await signOut();
     },
-    deleteAccount: async (password) => {
-      await api.deleteAccount(password);
+    deleteAccount: async (proof) => {
+      await api.deleteAccount(proof);
       await signOut();
     },
     updateUser: async (changes) => setUser(await api.updateMe(changes)),

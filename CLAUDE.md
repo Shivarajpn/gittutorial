@@ -119,9 +119,9 @@ docker-compose build
 DATABASE_URL=postgresql://user:pass@localhost:5432/db
 SECRET_KEY=your-secret-key
 GOOGLE_CLIENT_ID=xxx
-GOOGLE_CLIENT_SECRET=xxx
 AZURE_SPEECH_KEY=xxx
 AZURE_SPEECH_REGION=xxx
 ANTHROPIC_API_KEY=xxx
 EXPO_PUBLIC_API_URL=http://localhost:8010  # in mobile/.env
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=xxx  # in mobile/.env, same as GOOGLE_CLIENT_ID
 ```

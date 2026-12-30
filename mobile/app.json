@@ -40,7 +40,8 @@
           "microphonePermission": "Talkmint uses your microphone to record your speaking practice."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true,
