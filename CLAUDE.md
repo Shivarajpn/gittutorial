@@ -7,10 +7,11 @@
 ## Tech Stack
 
 - **Backend:** FastAPI + Python 3.11+
-- **Frontend:** React + TypeScript + Vite
+- **Mobile:** React Native + Expo + TypeScript (Android first, no Vite web app)
 - **Database:** PostgreSQL + SQLAlchemy
 - **Auth:** JWT + Google OAuth
-- **UI:** Chakra UI or Tailwind + Framer Motion
+- **Speech:** Azure Speech (scoring), expo-audio (recording)
+- **AI:** Claude API, backend only
 
 ---
 
@@ -24,9 +25,9 @@ project/
 │   │   ├── models/, schemas/, routers/, services/, auth/
 │   ├── alembic/
 │   └── tests/
-├── frontend/
-│   └── src/
-│       ├── components/, pages/, hooks/, services/, context/, types/
+├── mobile/
+│   ├── app/          # Expo Router screens
+│   └── src/          # components, hooks, services, i18n, types
 ├── skills/           # 5 skill files
 ├── agents/           # Agent definitions
 └── .claude/commands/ # /generate-prp, /execute-prp
@@ -84,7 +85,7 @@ const fetchUser = async (id: number): Promise<User> => { ... };
 | Task | Skill |
 |------|-------|
 | API + Auth | `skills/BACKEND.md` |
-| React + UI | `skills/FRONTEND.md` |
+| Mobile app | Follow `INITIAL.md`; `skills/FRONTEND.md` is web-only |
 | Models | `skills/DATABASE.md` |
 | Tests | `skills/TESTING.md` |
 | Docker | `skills/DEPLOYMENT.md` |
@@ -97,7 +98,7 @@ const fetchUser = async (id: number): Promise<User> => { ... };
 |-------|------|
 | DATABASE-AGENT | Models + migrations |
 | BACKEND-AGENT | API + auth |
-| FRONTEND-AGENT | UI + pages |
+| FRONTEND-AGENT | Mobile screens in `mobile/` |
 | DEVOPS-AGENT | Docker + CI/CD |
 
 ---
@@ -106,7 +107,7 @@ const fetchUser = async (id: number): Promise<User> => { ... };
 
 ```bash
 ruff check backend/ && pytest
-npm run lint && npm run type-check
+cd mobile && npx expo lint && npx tsc --noEmit
 docker-compose build
 ```
 
@@ -119,5 +120,8 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/db
 SECRET_KEY=your-secret-key
 GOOGLE_CLIENT_ID=xxx
 GOOGLE_CLIENT_SECRET=xxx
-VITE_API_URL=http://localhost:8000
+AZURE_SPEECH_KEY=xxx
+AZURE_SPEECH_REGION=xxx
+ANTHROPIC_API_KEY=xxx
+EXPO_PUBLIC_API_URL=http://localhost:8010  # in mobile/.env
 ```

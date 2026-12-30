@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+psycopg[binary]
+pydantic-settings
+email-validator
+bcrypt
+pyjwt
+python-multipart
+anthropic
+azure-cognitiveservices-speech
+imageio-ffmpeg
