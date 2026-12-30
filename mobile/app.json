@@ -50,6 +50,12 @@
     "platforms": [
       "android",
       "ios"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ffc74a5d-5359-45bb-a2c2-8c66fba8dafe"
+      }
+    },
+    "owner": "nagushiva"
   }
 }

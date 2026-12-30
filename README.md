@@ -28,7 +28,7 @@ You need Docker Desktop, Python 3.12 and Node.js.
    ```powershell
    cd mobile
    npm install
-   npx expo start
+   npx expo start --go
    ```
 
 4. Install **Expo Go** from the Play Store and scan the QR code. The phone and the
@@ -36,6 +36,20 @@ You need Docker Desktop, Python 3.12 and Node.js.
    Firewall allows Python and Node.js on the network type your Wi-Fi uses (public or private).
 
 Without Azure and Anthropic keys, the app shows clearly marked sample feedback.
+
+## Installable build
+
+A development build is Talkmint as its own app, with its icon and Google login. It loads
+the code from this computer, so the backend and Expo must be running.
+
+```powershell
+cd mobile
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile development
+```
+
+Install the APK from the link at the end, then run `npx expo start --dev-client` and scan
+the QR code. Build again only when a native package, the icon or `app.json` changes.
 
 ## Google login
 
